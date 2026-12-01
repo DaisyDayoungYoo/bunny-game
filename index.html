@@ -1,16 +1,48 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Can You Afford a Rabbit?</title>
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Can You Afford a Rabbit?</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&family=Press+Start+2P&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
- <div class="world">
-    <div class="sprite" id="player"></div>
- </div>
-    
-    <script src="game.js"></script>
+  <section class="stage">
+    <div class="console">
+
+      <div class="brand"><span>BUNNY TOWN</span><span>v0.1</span></div>
+
+      <div class="world">
+
+        <div class="hud"><span id="budget">$1,500</span></div>
+
+        <img class="sprite" id="player" src="assets/person-happy.png" alt="">
+        <img class="sprite rabbit" id="rabbit-white" src="assets/rabbit-white-happy.png" alt="">
+        <img class="sprite rabbit" id="rabbit-brown" src="assets/rabbit-brown-happy.png" alt="">
+        <img class="sprite rabbit" id="rabbit-spot"  src="assets/rabbit-spot-happy.png"  alt="">
+
+        <!-- 대화창 (시작 화면에선 숨김) -->
+        <div class="dialog"><p id="text"></p></div>
+
+       <!-- 시작 화면: 반투명 검정 막 + 제목 + 설명 + 큰 버튼 -->
+<div id="title-screen">
+  <h1 class="game-title">Can You Afford a Rabbit?</h1>
+  <p class="sub">Raise a rabbit in Bunny Town on a fixed budget.</p>
+  <button id="start-btn">
+    <img src="assets/btn-start.png" alt="Game Start">
+  </button>
+</div>
+
+      </div><!-- world 끝 -->
+    </div><!-- console 끝 -->
+  </section>
+
+  <script src="game.js"></script>
 </body>
 </html>
+<div class="hud"><span id="budget">$0</span></div>
