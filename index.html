@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Can You Afford a Rabbit?</title>
 
+  <!-- 글씨체: Nunito(둥근 본문) + Press Start 2P(도트 게임 숫자) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@600;800;900&family=Press+Start+2P&display=swap" rel="stylesheet">
@@ -13,36 +14,81 @@
 </head>
 <body>
   <section class="stage">
+
+    <!-- 주황 게임기 몸통 -->
     <div class="console">
 
-      <div class="brand"><span>BUNNY TOWN</span><span>v0.1</span></div>
+      <!-- 위쪽 이름 줄 -->
+      <div class="brand">
+        <span>BUNNY TOWN</span>
+        <span class="brand-right">
+        <span>v1.0, 2026, RICHMOND</span>
+          <button id="mute" aria-label="Turn sound off">♪</button>
+        </span>
+      </div>
 
+      <!-- 16:9 게임 화면 -->
       <div class="world">
 
-        <div class="hud"><span id="budget">$1,500</span></div>
+        <!-- 예산 (시작 화면에선 숨김) -->
+        <div class="hud"><span id="budget">$0</span></div>
 
+        <!-- 주인공, 토끼 세 마리, NPC(장면마다 바뀜) -->
         <img class="sprite" id="player" src="assets/person-happy.png" alt="">
         <img class="sprite rabbit" id="rabbit-white" src="assets/rabbit-white-happy.png" alt="">
         <img class="sprite rabbit" id="rabbit-brown" src="assets/rabbit-brown-happy.png" alt="">
         <img class="sprite rabbit" id="rabbit-spot"  src="assets/rabbit-spot-happy.png"  alt="">
+        <img class="sprite" id="npc" alt="" hidden>
 
-        <!-- 대화창 (시작 화면에선 숨김) -->
-        <div class="dialog"><p id="text"></p></div>
+        <!-- 쇼핑 아이템이 들어갈 곳 -->
+        <div id="shop"></div>
 
-       <!-- 시작 화면: 반투명 검정 막 + 제목 + 설명 + 큰 버튼 -->
-<div id="title-screen">
-  <h1 class="game-title">Can You Afford a Rabbit?</h1>
-  <p class="sub">Raise a rabbit in Bunny Town on a fixed budget.</p>
-  <button id="start-btn">
-    <img src="assets/btn-start.png" alt="Game Start">
-  </button>
+        <!-- 효과용 막: 빨간 경보 / 어두워지기 / 큰 글자 배너 -->
+        <div id="flash"></div>
+        <div id="squeeze"></div>
+        <div id="banner"></div>
+        <div id="fade"></div>
+        <!-- 한 달 후 몽타주: 어두운 막 + 달력 -->
+<div id="montage" hidden>
+  <div class="cal">
+    <div class="cal-top">DAY</div>
+    <div id="cal-day">1</div>
+  </div>
+  <p class="cal-label">One month later...</p>
 </div>
+
+        <!-- 대화창 -->
+        <div class="dialog">
+          <span id="who" hidden></span>
+          <p id="text"></p>
+          <div id="choices"></div>
+          <span id="more" hidden>▼</span>
+        </div>
+
+        <!-- 시작 화면 -->
+        <div id="title-screen">
+          <h1 class="game-title">Can You Afford a Rabbit?</h1>
+          <p class="sub">Raise a rabbit in Bunny Town on a fixed budget.</p>
+          <button id="start-btn">
+            <img src="assets/btn-start.png" alt="Game Start">
+          </button>
+        </div>
+
+        <!-- 결말 카드 (JS가 내용을 채움) -->
+        <div id="end" hidden></div>
 
       </div><!-- world 끝 -->
     </div><!-- console 끝 -->
   </section>
 
+  <!-- 게임이 끝나면 나타나는 기사 시작 부분 (임시 화면) -->
+  <section id="story" hidden>
+    <div id="hero"></div>
+    <h2>Our reported story starts here</h2>
+    <p>Placeholder: this is where the game hands off to the article. The rabbits above change with the player's last choice: a happy and a sad rabbit for A and C, two sad rabbits for B and D.</p>
+    <div class="ph">Shelter map and data charts go here.</div>
+  </section>
+
   <script src="game.js"></script>
 </body>
 </html>
-<div class="hud"><span id="budget">$0</span></div>
