@@ -604,9 +604,9 @@ async function l2() {
 // =========================================================
 const SHOP = [
   // 선반 맨 위: 음식 3개
-  { name: "Hay",     price: 30, img: "item-hay.png",       x: 9,    y: 81 },
-  { name: "Pellets", price: 20, img: "item-pellets.png",   x: 18,   y: 81 },
-  { name: "Greens",  price: 50, img: "item-greens.png",    x: 27,   y: 81 },
+  { name: "Hay",     price: 30, img: "item-hay.png",       x: 9,    y: 81, w: 7 },
+  { name: "Pellets", price: 20, img: "item-pellets.png",   x: 18,   y: 81, w: 7 },
+  { name: "Greens",  price: 50, img: "item-greens.png",    x: 27,   y: 81, w: 7 },
   // 선반 둘째 칸: 용품 4개
   { name: "Cage",    price: 50, img: "item-cage.png",      x: 7.5,  y: 66 },
   { name: "Litter",  price: 30, img: "item-litterbox.png", x: 14.5, y: 66 },
@@ -654,6 +654,7 @@ function shopping() {
       el.className = "item";
       el.style.left = item.x + "%";
       el.style.bottom = item.y + "%";
+            el.style.width = (item.w || 5.5) + "%";    // w가 있으면 그 크기, 없으면 기본 5.5%
       el.setAttribute("aria-label", `${item.name}, $${item.price}`);
 
       // 그림 또는 이모지
