@@ -604,9 +604,9 @@ async function l2() {
 // =========================================================
 const SHOP = [
   // 선반 맨 위: 음식 3개
-  { name: "Hay",     price: 30, img: "item-hay.png",       x: 9,    y: 81, w: 10 },
-  { name: "Pellets", price: 20, img: "item-pellets.png",   x: 18,   y: 81, w: 10},
-  { name: "Greens",  price: 50, img: "item-greens.png",    x: 27,   y: 81, w: 10 },
+  { name: "Hay",     price: 30, img: "item-hay.png",       x: 9,    y: 79, w: 9.5 },
+  { name: "Pellets", price: 20, img: "item-pellets.png",   x: 18,   y: 79, w: 9.5},
+  { name: "Greens",  price: 50, img: "item-greens.png",    x: 27,   y: 79, w: 9.5 },
   // 선반 둘째 칸: 용품 4개
   { name: "Cage",    price: 50, img: "item-cage.png",      x: 7.5,  y: 66 },
   { name: "Litter",  price: 30, img: "item-litterbox.png", x: 14.5, y: 66 },
