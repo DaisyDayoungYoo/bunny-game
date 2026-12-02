@@ -319,11 +319,11 @@ body.reading { overflow: auto; }    /* 결말 후 기사로 내려갈 때 스크
   position: absolute;
   left: 70%;
   bottom: 28.7%;
-  width: 26%;
   transform: translateX(-50%);
   z-index: 6;
   display: flex;
-  flex-direction: column-reverse;     /* 아래부터 위로 쌓기 */
+  flex-direction: column-reverse;   /* 아래부터 위로 쌓기 */
+  align-items: center;              /* ⭐ 박스마다 글자 길이만큼, 가운데 정렬 */
   pointer-events: none;
 }
 #billstack .bill {
@@ -739,4 +739,69 @@ body.reading { overflow: auto; }    /* 결말 후 기사로 내려갈 때 스크
   40% { transform: translateX(6px); }
   60% { transform: translateX(-4px); }
   80% { transform: translateX(4px); }
+}
+
+/* 결말 카드 출처 */
+#end .source {
+  margin: 0;
+  font-weight: 600;
+  font-size: clamp(10px, 1vw, 15px);
+  color: rgba(255, 255, 255, .6);
+}
+
+/* ===== 병원비 경고 팝업 ===== */
+#alarm {
+  position: absolute;
+  left: 50%;
+  top: 45%;
+  z-index: 9;
+  transform: translate(-50%, -50%);
+  background: #e8322a;
+  color: #fff;
+  border: 5px solid #2b2340;
+  border-radius: 16px;
+  padding: .6em 1.2em;
+  text-align: center;
+  box-shadow: 0 8px 0 #2b2340;
+  pointer-events: none;
+  animation: alarm-in .35s ease-out,
+             alarm-pulse .7s ease-in-out .35s infinite;   /* 쾅 → 두근두근 */
+}
+#alarm .amt {
+  display: block;
+  font-family: "Press Start 2P", monospace;
+  font-size: clamp(20px, 3.6vw, 60px);
+}
+#alarm .what {
+  display: block;
+  margin-top: .4em;
+  font-weight: 800;
+  font-size: clamp(12px, 1.5vw, 24px);
+}
+@keyframes alarm-in {
+  from { transform: translate(-50%, -50%) scale(2.2); opacity: 0; }
+}
+@keyframes alarm-pulse {
+  50% { transform: translate(-50%, -50%) scale(1.06); }
+}
+/* 화면 빨간 깜빡임: 계속 반복 */
+#flash.loop { animation: alarm 1s ease-in-out infinite; }
+
+/* 아픈 토끼: 힘없이 제자리에서 빙글빙글 */
+.sick-spin {
+  animation: sick-spin 2.2s ease-in-out infinite !important;
+}
+@keyframes sick-spin {
+  from { transform: translateX(-50%) rotateY(0deg); }
+  to   { transform: translateX(-50%) rotateY(360deg); }
+}
+
+/* 당황한 주인공: 덜덜 */
+.tremble {
+  animation: tremble .12s linear infinite;
+}
+@keyframes tremble {
+  0%, 100% { transform: translateX(-50%); }
+  25%      { transform: translateX(-50%) translateX(-2px); }
+  75%      { transform: translateX(-50%) translateX(2px); }
 }

@@ -194,6 +194,25 @@ async function showBanner(msg, calm = false, ms = 1400) {
   await wait(ms);
   banner.className = "";
 }
+// 병원비 경고: 팝업 + 사이렌 + 빨간 깜빡임. 멈출 때는 돌려받은 함수를 부르기
+function startAlarm(amount, label) {
+  const box = document.createElement("div");
+  box.id = "alarm";
+  box.innerHTML = `<span class="amt">−${money(amount)}</span><span class="what">${esc(label)}</span>`;
+  world.appendChild(box);
+
+  flash.classList.add("loop");          // 화면 빨갛게 깜빡
+  shake();
+  sfx.siren();
+  const siren = setInterval(sfx.siren, 1400);   // 사이렌 반복
+
+  // 멈추는 함수
+  return function stop() {
+    clearInterval(siren);
+    flash.classList.remove("loop");
+    box.remove();
+  };
+}
 
 // 하트가 토끼 위로 뿅
 function hearts(el) {
@@ -219,8 +238,9 @@ function esc(s) {
 // =========================================================
 let shown = 0;   // 화면에 보이는 숫자 (애니메이션 중간값)
 
+// 금액 글자: 센트가 있으면 소수점 둘째 자리까지 ($4,660.86)
 function money(n) {
-  return (n < 0 ? "−$" : "$") + Math.abs(n).toLocaleString("en-US");
+  return (n < 0 ? "−$" : "$") + Math.abs(n).toLocaleString("en-US", { maximumFractionDigits: 2 });
 }
 function drawBudget(n) {
   budgetEl.textContent = money(n);
@@ -234,7 +254,7 @@ function animateBudget(to, ms, ticks = false) {
   let lastTick = 0;
   function step(now) {
     const p = Math.min(1, (now - t0) / ms);
-    shown = Math.round(from + (to - from) * p);
+        shown = p < 1 ? Math.round(from + (to - from) * p) : to;
     drawBudget(shown);
     if (ticks && now - lastTick > 60) {
       tone(1400 + p * 600, 0, 0.03, "square", 0.05);
@@ -866,7 +886,7 @@ function monthlyShopping() {
 }
 
 // =========================================================
-// L5: 갑자기 $800
+// L5: 갑자기 병원
 // =========================================================
 async function l5() {
   mood("tired");
@@ -875,71 +895,84 @@ async function l5() {
   sfx.sad();
   await say(`Wait... something's wrong with ${game.name}.`);
 
-  // 중성화 안 한 암컷이면 임신, 아니면 둘 중 하나
+  // 중성화 안 한 암컷이면 임신, 아니면 어금니 또는 GI stasis 중 랜덤
   if (game.sex === "f" && !game.fixed) {
     game.event = "preg";
   } else {
-    game.event = Math.random() < 0.5 ? "gi" : "dental";
+    game.event = Math.random() < 0.5 ? "molar" : "gi";
   }
 
   bg("vet");
   showNpc("vet", 84);
 
-  const msg = {
-    preg:   `Surprise! ${game.name} is pregnant. Babies are on the way, and every one of them will need care too.`,
-    gi:     `${game.name} has GI stasis. The gut has slowed down, and it needs treatment right away.`,
-    dental: `${game.name}'s teeth have overgrown. They need to be filed down under anesthesia.`
-  }[game.event];
+  const cases = {
+    preg: {
+      cost: 800,                      // ⚠️ 임시 숫자 (자료 없음)
+      label: "Pregnancy exam",
+      msg: `Surprise! ${game.name} is pregnant. Babies are on the way, and every one of them will need care too.`
+    },
+    molar: {
+      cost: 1500,                     // 취재 자료: 검진 + 어금니 트리밍 + 엑스레이
+      label: "Molar trim",
+      msg: `${game.name}'s back teeth have overgrown. A molar trim with an exam and X-ray costs $1,500, and many rabbits need one about twice a year.`
+    },
+    gi: {
+      cost: 4660.86,                  // 취재 자료: 검진, 약, 엑스레이, 초음파, 혈액검사, 몇 시간 입원
+      label: "GI stasis care",
+      msg: `${game.name} has GI stasis. The gut has slowed down from gas or a small blockage. With the exam, medication, X-ray, ultrasound, blood work and a few hours in the hospital, the bill is $4,660.86.`
+    }
+  };
+  const c = cases[game.event];
 
-   showBanner("−$800");
-  spend(800, "Vet bill");
-  await say(msg, "Vet");
+    const stopAlarm = startAlarm(c.cost, c.label);   // 경고 시작
+  spend(c.cost, c.label);
+  await say(c.msg, "Vet");                          // 대화창 누를 때까지 계속 울림
+  stopAlarm();                                      // 넘어가면 멈춤
 
-  // ① 먼저 정리: 클로즈업 끄고 의사 퇴장
+  // 정리: 클로즈업 끄고 의사 퇴장
   myRabbit.classList.remove("closeup");
   hide(npc);
 
-  // ② 임신이었으면: 집으로 돌아와서 아기 토끼 등장
+  // 임신이었으면: 집으로 돌아와서 아기 토끼 등장
   if (game.event === "preg") {
     bg(homeBg());
     place(player, 30);
     place(myRabbit, 45);
     mood("happy");
-    await wait(500);
+    await wait(1000);
     addBabies(6);
     sfx.love();
     hearts(myRabbit);
-        await say(`A few weeks later, ${game.name} has six babies. That's seven rabbits to feed now.`);
+    await say(`A few weeks later, ${game.name} has six babies. That's seven rabbits to feed now.`);
   }
 }
-// ===== L6: 앞으로 닥칠 예상 못 한 비용 (상황에 따라 다르게) =====
-// ⚠️ 금액은 전부 임시 숫자. 취재로 확인해서 바꿀 것!
+
+// =========================================================
+// L6: 앞으로 닥칠 비용 (상황에 따라 다르게)
+// ✅ = 취재 자료 금액 / ⚠️ = 임시 숫자 (확인 필요)
+// =========================================================
 function upcomingBills() {
   const bills = [
-    { label: "Follow-up vet visit",  amount: 150 },
-    { label: "Pain medication",      amount: 60 },
-    { label: "Chewed phone charger", amount: 40 }
+    { label: "Molar trims this year", amount: 3000 }      // ✅ $1,500 × 2번
   ];
 
-  // L5에서 무슨 일이 있었는지
-  if (game.event === "gi")     bills.push({ label: "Recovery food",      amount: 45 });
-  if (game.event === "dental") bills.push({ label: "Teeth trims",        amount: 120 });
-    if (game.event === "preg")   bills.push({ label: "Food for 7 rabbits",  amount: 180 },
-                                          { label: "Spay/neuter 6 babies", amount: 1500 });
+  if (game.event === "gi")   bills.push({ label: "GI stasis flare-up",   amount: 4660.86 });  // ✅
+  if (game.event === "preg") bills.push({ label: "Food for 7 rabbits",   amount: 180 },       // ⚠️
+                                        { label: "Spay/neuter 6 babies", amount: 1500 });     // ⚠️
 
-  // 어디 사는지
   if (isApt()) {
-    bills.push({ label: "Moving truck",        amount: 400 },
-               { label: "New pet deposit",     amount: 500 },
-               { label: "Chewed baseboards",   amount: 150 });
+    bills.push({ label: "Moving truck",      amount: 400 },   // ⚠️
+               { label: "New pet deposit",   amount: 500 },   // 게임 속 금액
+               { label: "Chewed baseboards", amount: 150 });  // ⚠️
   } else {
-    bills.push({ label: "Post-surgery checkup", amount: 200 },
-               { label: "Antibiotics",          amount: 80 },
-               { label: "Fence repair (again)", amount: 120 });
+    bills.push({ label: "Fence repair (again)", amount: 120 }); // ⚠️
   }
 
-  return bills.slice(0, 9);   // 최대 9장
+  bills.push({ label: "Abscess surgery (if it comes back)", amount: 3200 });  // ✅
+
+  return bills.slice(0, 9);
 }
+
 // =========================================================
 // L6: 위기 → 어두워지며 청구서 → 마지막 선택
 // =========================================================
@@ -947,79 +980,100 @@ async function l6() {
   bg(homeBg());
   place(player, 30);
   place(myRabbit, 45);
-  face("worried");
+  face("happy");
+  mood("happy");
+
+  // ① 평화로운 시간: 같이 뛰어놀기
+  player.classList.add("stroll");
+  myRabbit.classList.add("stroll-rabbit");
+  await say(`A few calm weeks go by. You and ${game.name} play together every day.`);
+  player.classList.remove("stroll");
+  myRabbit.classList.remove("stroll-rabbit");
+  place(player, 30);
+  place(myRabbit, 45);
+  await wait(500);
 
   if (isApt()) {
+    // 아파트: 집주인 통보
+    face("worried");
     sfx.knock();
     await wait(400);
     showNpc("landlord", 80);
     await say("A neighbor complained about the rabbit. Starting next month, this building is pet-free.", "Landlord");
     showBanner("NO PETS");
     hide(npc);
-    } else {
-    // 사건: L5에서 이빨이 나왔으면 다리 골절, 아니면 이빨 뿌리 염증
-    const legInjury = game.event === "dental";
+  } else {
+    // 마당 집: ② 이상 신호 → 병원
+    const blockage = game.event === "gi";
 
-    bg("yard");
-    mood("sad");
-    face("shocked");
-    shake();
-    if (legInjury) {
-      tone(90, 0, 0.3, "triangle", 0.4);   // 쿵
-      await say(`${game.name} jumped off the back steps and landed badly. Something is wrong with the leg.`);
-    } else {
-      sfx.sad();
-      await say(`${game.name} has stopped eating, and one side of the jaw looks swollen.`);
-    }
-
-    // 병원으로
     mood("tired");
+    myRabbit.classList.add("sick-spin");     // 토끼 빙글빙글
+    await wait(800);
+    face("shocked");
+    player.classList.add("tremble");         // 주인공 덜덜
+    sfx.sad();
+    if (blockage) {
+      await say(`Suddenly ${game.name} goes quiet and keeps turning in slow circles. The belly is hard and swollen.`);
+    } else {
+      await say(`Suddenly ${game.name} goes quiet and keeps turning in slow circles. There's a hard lump on the jaw.`);
+    }
+    myRabbit.classList.remove("sick-spin");
+    player.classList.remove("tremble");
+
     bg("vet");
     showNpc("vet", 84);
-    if (legInjury) {
-      await say(`The leg is broken. ${game.name} needs surgery, and it will cost $1,000.`, "Vet");
-    } else {
-      await say(`Rabbit teeth never stop growing. An infection has formed at the root, and ${game.name} needs jaw surgery. It will cost $1,000.`, "Vet");
-    }
-    spend(1000, "Surgery");
+
+    const cost  = blockage ? 12000 : 3200;
+    const label = blockage ? "Blockage surgery" : "Abscess surgery";
+    const msg   = blockage
+      ? `It's a large blockage in the gut. ${game.name} needs surgery and three nights in the emergency ward. With exams, medication, X-ray, ultrasound and blood work, the bill is $12,000.`
+      : `It's an abscess, and it has to be removed surgically. With the exam, X-ray, surgery, bacterial testing and medication, the bill is $3,200.`;
+
+    const stopAlarm = startAlarm(cost, label);
+    spend(cost, label);
+    await say(msg, "Vet");
+    stopAlarm();
+
     hide(npc);
     bg("yard");
   }
 
-    // 어두워지기 + 청구서 쌓이기
+  // 어두워지기 + 청구서 쌓이기
   face("sad");
   mood("sad");
   squeeze.classList.add("on");
   sfx.sad();
 
-  const stackEl = document.createElement("div");    // 청구서 더미 상자
+  const stackEl = document.createElement("div");
   stackEl.id = "billstack";
   world.appendChild(stackEl);
 
-    const stack = upcomingBills();                     // 앞으로 닥칠 비용들                
+    // 글자가 긴(= 박스가 큰) 청구서부터 떨어지게 정렬 → 피라미드처럼 안정적으로 쌓임
+  const billText = x => `−${money(x.amount)} ${x.label}`;
+  const stack = upcomingBills().sort((a, b) => billText(b).length - billText(a).length);
   for (let i = 0; i < stack.length; i++) {
     const b = document.createElement("span");
     b.className = "bill";
-    b.textContent = `−${money(stack[i].amount)} ${stack[i].label}`;
-    stackEl.appendChild(b);                          // 더미 맨 위에 추가 (위에서 떨어짐)
+        b.textContent = billText(stack[i]);
+    stackEl.appendChild(b);
 
-    await wait(300);                                 // 떨어지는 동안 (CSS .3s와 같게)
-    tone(90, 0, 0.25, "triangle", 0.35);             // 쿵!
+    await wait(300);
+    tone(90, 0, 0.25, "triangle", 0.35);
     world.classList.remove("thump");
     void world.offsetWidth;
     world.classList.add("thump");
-    await wait(180);                                 // 다음 장까지 짧게
+    await wait(180);
   }
   await wait(700);
 
-    game.choice = await ask(`And the bills keep coming. ${game.name} needs more than you can give right now. What will you do?`, [
+  game.choice = await ask(`And the bills keep coming. ${game.name} needs more than you can give right now. What will you do?`, [
     { label: `A · Keep ${game.name}`, value: "A" },
     { label: "B · Shelter",           value: "B" },
     { label: "C · Rehome",            value: "C" },
     { label: "D · Leave outside",     value: "D" }
   ]);
 
-  stackEl.remove();                                  // 더미 치우기
+  stackEl.remove();
   squeeze.classList.remove("on");
   return game.choice;
 }
@@ -1094,6 +1148,8 @@ function showEnd(c) {
     <h2>${esc(titles[c])}</h2>
     <p class="total">You spent ${money(spent)} in two months.<br>Budget left: ${money(game.budget)}</p>
     <ul>${top.map(x => `<li>${esc(x.label)}: ${money(x.amount)}</li>`).join("")}</ul>
+        <ul>${top.map(x => `<li>${esc(x.label)}: ${money(x.amount)}</li>`).join("")}</ul>
+    <p class="source">Vet cost estimates: House Rabbit Society. Other costs are estimates for this game.</p>
     <div class="buttons">
       <button class="choice" id="read-btn">Our reported story starts here ↓</button>
       <button class="choice ghost" id="again-btn">Play again</button>
