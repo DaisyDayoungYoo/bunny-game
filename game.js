@@ -23,8 +23,6 @@ const flash       = document.getElementById("flash");
 const squeeze     = document.getElementById("squeeze");
 const banner      = document.getElementById("banner");
 const endCard     = document.getElementById("end");
-const story       = document.getElementById("story");
-const hero        = document.getElementById("hero");
 const muteBtn     = document.getElementById("mute");
 
 // ===== 플레이어 선택 기록 =====
@@ -1152,7 +1150,6 @@ function showEnd(c) {
         <ul>${top.map(x => `<li>${esc(x.label)}: ${money(x.amount)}</li>`).join("")}</ul>
     <p class="source">Vet cost estimates: House Rabbit Society. Other costs are estimates for this game.</p>
     <div class="buttons">
-      <button class="choice" id="read-btn">Our reported story starts here ↓</button>
       <button class="choice ghost" id="again-btn">Play again</button>
     </div>
   `;
