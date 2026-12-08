@@ -1134,7 +1134,7 @@ function showEnd(c) {
   const spent = game.log.reduce((sum, x) => sum + x.amount, 0);
 
   // 비싼 순서로 상위 4개
-  const top = [...game.log].sort((a, b) => b.amount - a.amount).slice(0, 4);
+  const top = [...game.log].sort((a, b) => b.amount - a.amount);
 
   const titles = {
     A: `You kept ${game.name}`,
@@ -1147,7 +1147,6 @@ function showEnd(c) {
     <h2>${esc(titles[c])}</h2>
     <p class="total">You spent ${money(spent)} in two months.<br>Budget left: ${money(game.budget)}</p>
     <ul>${top.map(x => `<li>${esc(x.label)}: ${money(x.amount)}</li>`).join("")}</ul>
-        <ul>${top.map(x => `<li>${esc(x.label)}: ${money(x.amount)}</li>`).join("")}</ul>
     <p class="source">Vet cost estimates: House Rabbit Society. Other costs are estimates for this game.</p>
     <div class="buttons">
       <button class="choice ghost" id="again-btn">Play again</button>
